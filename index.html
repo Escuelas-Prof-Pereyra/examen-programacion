@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Examen de Programación · PDISC 2026</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f5f6f3; --surface:#fff; --fg:#1d2321; --muted:#5f6b66; --line:#dde2dd;
+  --accent:#1f6f5c; --accent-fg:#fff; --accent-soft:#e2efe9;
+  --warn:#b4541a; --warn-soft:#fbeadf; --danger:#b3261e; --danger-soft:#fbe4e2;
+  --code-bg:#1f2a27; --code-fg:#e4ece8;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#141917; --surface:#1c2320; --fg:#e6ece9; --muted:#9aa8a2; --line:#2c3632;
+  --accent:#6cc4a8; --accent-fg:#0e1311; --accent-soft:#1f3a32;
+  --warn:#f0a36c; --warn-soft:#3a2a1d; --danger:#f2a29c; --danger-soft:#3b1f1d;
+  --code-bg:#0e1311; --code-fg:#dce6e1; color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:780px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+h1{font-size:1.65rem;line-height:1.2;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.reglas{margin:0;padding-left:20px;display:grid;gap:6px}
+.reglas b{font-weight:600}
+.alerta{background:var(--warn-soft);color:var(--fg);border-left:4px solid var(--warn);border-radius:8px;padding:12px 14px;margin:18px 0 0}
+form{display:grid;gap:14px;margin-top:20px}
+label.campo{display:grid;gap:5px;font-weight:500;font-size:.95rem}
+input[type=text],input[type=email]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+.check input{margin-top:4px;width:18px;height:18px;flex:none}
+.btn{font:inherit;font-weight:600;border:0;border-radius:9px;padding:12px 20px;cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.error{background:var(--danger-soft);color:var(--danger);border-radius:8px;padding:10px 12px;font-weight:500}
+
+/* Barra superior del examen */
+body.en-examen::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--surface);z-index:20}
+.barra{position:sticky;top:env(safe-area-inset-top);z-index:10;background:var(--surface);border-bottom:1px solid var(--line)}
+.barra .in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:14px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.barra .alum{font-size:.85rem;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.progreso{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.reloj{font-family:var(--mono);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.reloj.poco{background:var(--warn-soft);color:var(--warn)}
+.examen{user-select:none;-webkit-user-select:none}
+.preguntas{display:grid;gap:16px;margin-top:20px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.q.respondida{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.qn{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:600}
+.qe{margin:4px 0 12px;font-weight:500}
+pre{background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.85rem;line-height:1.55;padding:12px 14px;border-radius:8px;overflow-x:auto;margin:0 0 12px}
+.ops{display:grid;gap:8px}
+.op{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;min-width:0}
+.op:hover{border-color:var(--accent)}
+.op input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.op span{font-family:var(--mono);font-size:.88rem;overflow-wrap:anywhere;min-width:0;white-space:pre-wrap}
+.q.vf .op span{font-family:var(--sans);font-size:.95rem}
+.op:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.pie-examen{display:flex;justify-content:flex-end;margin-top:22px}
+
+/* Modal y overlay */
+.velo{position:fixed;inset:0;background:rgba(10,14,12,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:var(--surface);border-radius:12px;padding:22px;max-width:420px;width:100%}
+.modal h2{margin:0 0 8px;font-size:1.2rem}
+.modal .acc{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:gira 1s linear infinite;margin:0 auto 12px}
+@keyframes gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spinner{animation-duration:3s}}
+
+/* Resultado */
+.resultado{text-align:center}
+.nota{font-size:3.6rem;font-weight:700;line-height:1;margin:10px 0 4px;color:var(--accent);font-variant-numeric:tabular-nums}
+.nota small{font-size:1.3rem;color:var(--muted);font-weight:500}
+.motivo{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:.85rem;font-weight:600}
+.mailok{margin-top:18px}
+</style>
+</head>
+<body>
+
+<!-- ═════════ Pantalla 1: datos y reglas ═════════ -->
+<main class="wrap" id="pInicio">
+  <h1>Examen de Programación</h1>
+  <p class="lead">Programación · PDISC 2026</p>
+  <div class="card">
+    <ul class="reglas">
+      <li><b>20 preguntas</b> elegidas al azar, todas de opción múltiple: Git y GitHub, funciones, cadenas de caracteres, condicionales, ciclos y acumuladores.</li>
+      <li>Cada pregunta vale <b>0,5 puntos</b> (nota máxima 10).</li>
+      <li>Tenés <b>20 minutos</b>. Cuando se termina el tiempo, el examen se entrega solo.</li>
+      <li>Tenés <b>un solo intento</b>.</li>
+      <li>Al terminar te llega a tu Gmail un PDF con tus respuestas y tu nota.</li>
+    </ul>
+    <div class="alerta"><b>No salgas de esta pantalla.</b> Si cambiás de pestaña, abrís otra aplicación o ventana, minimizás el navegador, salís de pantalla completa o bloqueás el celular, el examen se entrega en ese momento con lo que tengas respondido.</div>
+
+    <form id="fInicio" novalidate>
+      <label class="campo">Nombre y apellido
+        <input type="text" id="nombre" autocomplete="name" maxlength="80" required>
+      </label>
+      <label class="campo">Curso
+        <input type="text" id="curso" placeholder="Ej.: 5° 2°" maxlength="30" required>
+      </label>
+      <label class="campo">Tu Gmail
+        <input type="email" id="email" autocomplete="email" placeholder="nombre@gmail.com" maxlength="120" required>
+      </label>
+      <label class="check"><input type="checkbox" id="acepto"> Leí las reglas y entiendo que si salgo de la pantalla el examen se entrega.</label>
+      <div id="errInicio" class="error" hidden></div>
+      <div><button class="btn" id="bComenzar" type="submit">Comenzar examen</button></div>
+    </form>
+  </div>
+</main>
+
+<!-- ═════════ Pantalla 2: examen ═════════ -->
+<div id="pExamen" hidden>
+  <div class="barra"><div class="in">
+    <span class="alum" id="alum"></span>
+    <span class="progreso" id="progreso">0 / 20</span>
+    <span class="reloj" id="reloj" aria-live="off">20:00</span>
+  </div></div>
+  <main class="wrap examen">
+    <div class="preguntas" id="preguntas"></div>
+    <div class="pie-examen"><button class="btn" id="bEntregar" type="button">Entregar examen</button></div>
+  </main>
+</div>
+
+<!-- ═════════ Pantalla 3: resultado ═════════ -->
+<main class="wrap" id="pResultado" hidden>
+  <div class="card resultado">
+    <h1>Examen entregado</h1>
+    <div class="nota" id="rNota"></div>
+    <div id="rCorrectas" class="lead" style="margin:0"></div>
+    <div id="rMotivo" class="motivo" hidden></div>
+    <p class="mailok" id="rMail"></p>
+  </div>
+</main>
+
+<!-- Confirmación de entrega -->
+<div class="velo" id="mConfirmar" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mcTit">
+    <h2 id="mcTit">¿Entregás el examen?</h2>
+    <p id="mcTexto" style="margin:0"></p>
+    <div class="acc">
+      <button class="btn sec" id="bSeguir" type="button">Seguir respondiendo</button>
+      <button class="btn" id="bConfirmar" type="button">Entregar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Enviando / error de red -->
+<div class="velo" id="mEnviando" hidden>
+  <div class="modal" style="text-align:center">
+    <div id="envCargando"><div class="spinner"></div><p style="margin:0">Enviando tus respuestas…</p></div>
+    <div id="envError" hidden>
+      <h2>No se pudo enviar</h2>
+      <p style="margin:0 0 14px">Revisá tu conexión a internet. Tus respuestas están guardadas.</p>
+      <button class="btn" id="bReintentar" type="button">Reintentar envío</button>
+      <button class="btn sec" id="bVolver" type="button" hidden>Volver al inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ CONFIGURACIÓN ═══════════════
+// Pegá acá la URL de la aplicación web de Apps Script (termina en /exec).
+const API_URL_PRODUCCION = "PEGAR_AQUI_LA_URL_DE_APPS_SCRIPT";
+// ═════════════════════════════════════════════
+
+const API_URL = new URLSearchParams(location.search).get("api") || API_URL_PRODUCCION;
+const CLAVE = "examenProgramacionPDISC";
+const $ = id => document.getElementById(id);
+
+let examen = null;        // { examId, preguntas, deadline, respuestas, alumno }
+let vigilando = false;    // anti-salida activo
+let finalizando = false;
+let entroFullscreen = false;
+let timerId = null;
+
+// ───────── almacenamiento local (para sobrevivir a una recarga) ─────────
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(examen)); } catch (e) {} }
+function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } }
+function borrar() { try { localStorage.removeItem(CLAVE); } catch (e) {} }
+
+// ───────── comunicación con el servidor ─────────
+async function api(body) {
+  const r = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },   // evita el preflight CORS
+    body: JSON.stringify(body),
+    redirect: "follow",
+  });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+function mostrar(id) {
+  ["pInicio", "pExamen", "pResultado"].forEach(p => $(p).hidden = p !== id);
+  document.body.classList.toggle("en-examen", id === "pExamen");
+  window.scrollTo(0, 0);
+}
+
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+// ───────── Pantalla 1 ─────────
+$("fInicio").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const err = $("errInicio");
+  err.hidden = true;
+  const nombre = $("nombre").value.trim();
+  const curso = $("curso").value.trim();
+  const email = $("email").value.trim().toLowerCase();
+
+  let msg = "";
+  if (!nombre || !curso || !email) msg = "Completá tu nombre, tu curso y tu Gmail.";
+  else if (!/^[^\s@]+@gmail\.com$/.test(email)) msg = "El mail tiene que ser de Gmail (terminar en @gmail.com).";
+  else if (!$("acepto").checked) msg = "Marcá que leíste las reglas para poder empezar.";
+  if (API_URL.startsWith("PEGAR_")) msg = "El examen todavía no está configurado (falta la URL del servidor).";
+  if (msg) { err.textContent = msg; err.hidden = false; return; }
+
+  // Pantalla completa: tiene que pedirse en el mismo clic, antes de esperar al servidor.
+  pedirFullscreen();
+  const btn = $("bComenzar");
+  btn.disabled = true; btn.textContent = "Preparando tu examen…";
+  try {
+    const r = await api({ accion: "iniciar", nombre, curso, email });
+    if (!r.ok) throw new Error(r.error);
+    examen = {
+      examId: r.examId,
+      preguntas: r.preguntas,
+      deadline: Date.now() + r.segundos * 1000,
+      respuestas: r.preguntas.map(() => null),
+      alumno: nombre + " · " + curso,
+    };
+    guardar();
+    empezarExamen();
+  } catch (e) {
+    salirFullscreen();
+    err.textContent = e.message && !/fetch|HTTP|JSON/i.test(e.message)
+      ? e.message : "No se pudo conectar con el servidor. Probá de nuevo.";
+    err.hidden = false;
+    btn.disabled = false; btn.textContent = "Comenzar examen";
+  }
+});
+
+// ───────── Pantalla 2 ─────────
+function empezarExamen() {
+  $("alum").textContent = examen.alumno;
+  $("preguntas").innerHTML = examen.preguntas.map((q, i) => `
+    <section class="q ${q.tema === "Verdadero o falso" ? "vf" : ""}" id="q${i}">
+      <div class="qn">Pregunta ${q.n} de ${examen.preguntas.length}</div>
+      <p class="qe">${esc(q.enunciado)}</p>
+      ${q.codigo ? `<pre><code>${esc(q.codigo)}</code></pre>` : ""}
+      <div class="ops" role="radiogroup">
+        ${q.opciones.map((o, k) => `
+          <label class="op"><input type="radio" name="r${i}" id="r${i}_${k}" value="${k}"><span>${esc(o)}</span></label>`).join("")}
+      </div>
+    </section>`).join("");
+
+  $("preguntas").addEventListener("change", ev => {
+    const m = ev.target.name && ev.target.name.match(/^r(\d+)$/);
+    if (!m) return;
+    const i = +m[1];
+    examen.respuestas[i] = +ev.target.value;
+    $("q" + i).classList.add("respondida");
+    guardar();
+    actualizarProgreso();
+  });
+
+  mostrar("pExamen");
+  actualizarProgreso();
+  tick();
+  timerId = setInterval(tick, 500);
+  // Se activa la vigilancia un instante después, para no confundir la transición a pantalla completa con una salida.
+  setTimeout(() => { vigilando = true; }, 1500);
+}
+
+function actualizarProgreso() {
+  const n = examen.respuestas.filter(r => r !== null).length;
+  $("progreso").textContent = n + " / " + examen.preguntas.length;
+}
+
+function tick() {
+  const resta = Math.max(0, Math.round((examen.deadline - Date.now()) / 1000));
+  $("reloj").textContent = String(Math.floor(resta / 60)).padStart(2, "0") + ":" + String(resta % 60).padStart(2, "0");
+  $("reloj").classList.toggle("poco", resta <= 120);
+  if (resta <= 0) finalizar("tiempo");
+}
+
+$("bEntregar").addEventListener("click", () => {
+  const sin = examen.respuestas.filter(r => r === null).length;
+  $("mcTexto").textContent = sin === 0
+    ? "Respondiste todas las preguntas. Una vez entregado no podés cambiar las respuestas."
+    : `Te ${sin === 1 ? "queda 1 pregunta" : "quedan " + sin + " preguntas"} sin responder. Una vez entregado no podés cambiar las respuestas.`;
+  $("mConfirmar").hidden = false;
+  $("bSeguir").focus();
+});
+$("bSeguir").addEventListener("click", () => { $("mConfirmar").hidden = true; });
+$("bConfirmar").addEventListener("click", () => { $("mConfirmar").hidden = true; finalizar("entregado"); });
+
+// ───────── Anti-salida ─────────
+function salida() { if (vigilando && !finalizando) finalizar("salio"); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salida(); });
+window.addEventListener("blur", salida);
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) entroFullscreen = true;
+  else if (entroFullscreen) salida();
+});
+// Si cierra o recarga la pestaña, se manda la entrega igual.
+window.addEventListener("pagehide", () => {
+  if (examen && !finalizando && navigator.sendBeacon) {
+    navigator.sendBeacon(API_URL, new Blob([JSON.stringify({
+      accion: "entregar", examId: examen.examId, respuestas: examen.respuestas, motivo: "recarga" })], { type: "text/plain" }));
+  }
+});
+// Sin copiar ni menú contextual durante el examen.
+["copy", "cut", "contextmenu"].forEach(t => document.addEventListener(t, e => { if (examen) e.preventDefault(); }));
+
+function pedirFullscreen() {
+  const el = document.documentElement;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+function salirFullscreen() {
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+}
+
+// ───────── Entrega ─────────
+async function finalizar(motivo) {
+  if (finalizando) return;
+  finalizando = true;
+  vigilando = false;
+  clearInterval(timerId);
+  examen.motivo = motivo;
+  guardar();
+  salirFullscreen();
+  $("mConfirmar").hidden = true;
+  enviar();
+}
+
+async function enviar() {
+  $("mEnviando").hidden = false;
+  $("envCargando").hidden = false;
+  $("envError").hidden = true;
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      const r = await api({ accion: "entregar", examId: examen.examId, respuestas: examen.respuestas, motivo: examen.motivo });
+      if (!r.ok) throw new Error(r.error);
+      mostrarResultado(r);
+      return;
+    } catch (e) {
+      if (e.message && !/fetch|HTTP|JSON|network/i.test(e.message)) { alertaServidor(e.message); return; }
+      await new Promise(res => setTimeout(res, 1500));
+    }
+  }
+  $("envCargando").hidden = true;
+  $("envError").hidden = false;
+}
+$("bReintentar").addEventListener("click", enviar);
+
+function alertaServidor(msg) {
+  $("envCargando").hidden = true;
+  $("envError").hidden = false;
+  $("envError").querySelector("p").textContent = msg;
+  $("bReintentar").hidden = true;
+  $("bVolver").hidden = false;
+}
+$("bVolver").addEventListener("click", () => { borrar(); location.reload(); });
+
+function mostrarResultado(r) {
+  borrar();
+  examen = null;
+  $("mEnviando").hidden = true;
+  $("rNota").innerHTML = `${esc(r.notaTexto)}<small> / ${esc(String(r.maximo).replace(".", ","))}</small>`;
+  $("rCorrectas").textContent = `${r.correctas} de ${r.total} respuestas correctas`;
+  const m = $("rMotivo");
+  m.hidden = /^Entregó/.test(r.motivo);
+  m.textContent = r.motivo;
+  $("rMail").textContent = r.emailEnviado
+    ? `Te enviamos un PDF con tus respuestas a ${r.email}. Si no lo ves, revisá la carpeta de spam.`
+    : `Tu examen quedó registrado, pero no se pudo enviar el mail a ${r.email}. Avisale al profesor.`;
+  mostrar("pResultado");
+}
+
+// ───────── Al cargar: si había un examen en curso, se entrega ─────────
+(function () {
+  const previo = leer();
+  if (previo && previo.examId) {
+    examen = previo;
+    finalizando = true;
+    examen.motivo = examen.motivo || "recarga";
+    enviar();
+  }
+})();
+</script>
+</body>
+</html>
